@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Knowledge Intelligence Assistant - Advanced RAG</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="material-icons-round brand-icon">auto_awesome</span>
+                <div>
+                    <h2>Enterprise RAG</h2>
+                    <span class="sub-brand">Week 7 - Day 1</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <span class="material-icons-round">dashboard</span>
+                    Assistant Dashboard
+                </button>
+                <button class="nav-btn" data-tab="chunking">
+                    <span class="material-icons-round">splitscreen</span>
+                    Chunking Sandbox
+                </button>
+                <button class="nav-btn" data-tab="explorer">
+                    <span class="material-icons-round">database</span>
+                    Database Explorer
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="api-key-container">
+                    <div class="api-key-header" id="toggle-api-key">
+                        <span class="material-icons-round">vpn_key</span>
+                        <span>Gemini API Key</span>
+                        <span class="material-icons-round arrow-icon">keyboard_arrow_down</span>
+                    </div>
+                    <div class="api-key-body" id="api-key-body">
+                        <p class="api-help-text">Enter your key to enable real LLM generation & Gemini embeddings. Otherwise, local mocks & TF-IDF will be used.</p>
+                        <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="api-input">
+                        <button id="save-api-key" class="save-btn">Save Key</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="app-header">
+                <div class="header-titles">
+                    <h1>Enterprise Knowledge Intelligence Assistant</h1>
+                    <p>Demonstrating Multi-Source Retrieval, Hybrid Search, Reranking & Grounded Response Generation</p>
+                </div>
+                <div class="header-actions">
+                    <span class="badge active-badge" id="env-badge">Local Offline Mode</span>
+                </div>
+            </header>
+
+            <!-- TABS -->
+            
+            <!-- 1. DASHBOARD TAB -->
+            <section id="dashboard-tab" class="tab-content active-tab">
+                <!-- Query Input Card -->
+                <div class="glass-card query-card">
+                    <div class="query-input-wrapper">
+                        <span class="material-icons-round search-icon">search</span>
+                        <input type="text" id="user-query" placeholder="Ask about remote work allowance, pending IT tickets, or operational stock levels..." value="What is the company's remote working policy, and are there any pending IT requests associated with my department?">
+                        <div class="strategy-selector">
+                            <label for="chunk-strategy-select">Chunk Strategy:</label>
+                            <select id="chunk-strategy-select">
+                                <option value="Recursive">Recursive (Recommended)</option>
+                                <option value="Fixed-Size">Fixed-Size Window</option>
+                                <option value="Parent-Child">Parent-Child Retrieval</option>
+                                <option value="Semantic">Semantic Boundaries</option>
+                            </select>
+                        </div>
+                        <button id="submit-query" class="submit-btn">
+                            <span>Execute Pipeline</span>
+                            <span class="material-icons-round">play_arrow</span>
+                        </button>
+                    </div>
+                    
+                    <div class="suggested-queries">
+                        <span class="suggest-label">Try queries:</span>
+                        <button class="suggest-chip">Is VPN access failing for HR employees?</button>
+                        <button class="suggest-chip">What is the allowance for standing desks, and how many items are in stock?</button>
+                        <button class="suggest-chip">Tell me about PTO limits and the travel reimbursement rules.</button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="pipeline-loading" class="pipeline-loading hidden">
+                    <div class="spinner"></div>
+                    <p>Executing Advanced RAG Pipeline stages...</p>
+                </div>
+
+                <!-- Pipeline Pipeline Output Grid -->
+                <div id="pipeline-output" class="pipeline-output-grid hidden">
+                    <!-- Grounded Response (Main Result) -->
+                    <div class="glass-card response-card span-full">
+                        <div class="card-header">
+                            <span class="material-icons-round icon-green">verified_user</span>
+                            <h3>Grounded LLM Response</h3>
+                            <span class="gen-method-badge" id="gen-method">Mock Fallback</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="grounded-answer-box" id="grounded-answer"></div>
+                            
+                            <h4 class="section-sub-title">Citations / Core References</h4>
+                            <div class="citations-list" id="citations-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Stages Visualizer -->
+                    <div class="pipeline-stages-container span-full">
+                        <h3 class="pipeline-visual-title">Intermediate Pipeline Stages</h3>
+                        
+                        <div class="pipeline-horizontal-flow">
+                            <!-- Step 1: Routing -->
+                            <div class="pipeline-step-card" id="step-routing">
+                                <div class="step-num">1</div>
+                                <div class="step-header">
+                                    <span class="material-icons-round">alt_route</span>
+                                    <h4>Query Routing</h4>
+                                </div>
+                                <div class="step-content" id="step-routing-content"></div>
+                            </div>
+                            
+                            <!-- Step 2: Retrievers -->
+                            <div class="pipeline-step-card" id="step-retrieval">
+                                <div class="step-num">2</div>
+                                <div class="step-header">
+                                    <span class="material-icons-round">cloud_download</span>
+                                    <h4>Ingested Counts</h4>
+                                </div>
+                                <div class="step-content" id="step-retrieval-content"></div>
+                            </div>
+
+                            <!-- Step 3: Hybrid Search -->
+                            <div class="pipeline-step-card" id="step-hybrid">
+                                <div class="step-num">3</div>
+                                <div class="step-header">
+                                    <span class="material-icons-round">layers</span>
+                                    <h4>Hybrid Search</h4>
+                                </div>
+                                <div class="step-content" id="step-hybrid-content"></div>
+                            </div>
+
+                            <!-- Step 4: Reranker -->
+                            <div class="pipeline-step-card" id="step-rerank">
+                                <div class="step-num">4</div>
+                                <div class="step-header">
+                                    <span class="material-icons-round">swap_vert</span>
+                                    <h4>Cross-Rerank</h4>
+                                </div>
+                                <div class="step-content" id="step-rerank-content"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stage Details (Toggleable Tables) -->
+                    <!-- Sparse vs Dense Rank Table -->
+                    <div class="glass-card search-comparison-card">
+                        <div class="card-header">
+                            <span class="material-icons-round icon-purple">compare_arrows</span>
+                            <h3>Sparse (BM25) vs Dense (Vector) Results</h3>
+                        </div>
+                        <div class="card-body scrollable-card-body">
+                            <div class="split-comparison">
+                                <div class="search-column">
+                                    <h5>BM25 Keyword Search</h5>
+                                    <div class="search-results-list" id="bm25-results-list"></div>
+                                </div>
+                                <div class="search-column">
+                                    <h5>Dense Similarity Search</h5>
+                                    <div class="search-results-list" id="vector-results-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reranker Position Shift Table -->
+                    <div class="glass-card reranking-details-card">
+                        <div class="card-header">
+                            <span class="material-icons-round icon-orange">sort</span>
+                            <h3>Cross-Encoder Reranking Shifts</h3>
+                        </div>
+                        <div class="card-body scrollable-card-body">
+                            <p class="card-desc">Shows how the Cross-Encoder re-prioritizes chunks compared to Hybrid reciprocal rank fusion (RRF) scores.</p>
+                            <table class="rerank-table">
+                                <thead>
+                                    <tr>
+                                        <th>Original Rank</th>
+                                        <th>Reranked Rank</th>
+                                        <th>Shift</th>
+                                        <th>Relevance Score</th>
+                                        <th>Source / Snippet</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rerank-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. CHUNKING SANDBOX TAB -->
+            <section id="chunking-tab" class="tab-content">
+                <div class="glass-card chunking-config-card">
+                    <div class="card-header">
+                        <span class="material-icons-round icon-blue">edit_note</span>
+                        <h3>Chunking Simulator Sandbox</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group span-2">
+                                <label for="sandbox-text">Input Text / Document Content</label>
+                                <textarea id="sandbox-text" rows="8" placeholder="Paste policy, document or code text here to test different chunking strategies..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="sandbox-chunk-size">Chunk Size (chars)</label>
+                                <input type="number" id="sandbox-chunk-size" value="400">
+                                
+                                <label for="sandbox-overlap" style="margin-top: 15px;">Chunk Overlap (chars)</label>
+                                <input type="number" id="sandbox-overlap" value="50">
+                                
+                                <label for="sandbox-threshold" style="margin-top: 15px;">Semantic Threshold</label>
+                                <input type="number" id="sandbox-threshold" value="0.35" step="0.05" min="0.05" max="0.95">
+                                
+                                <button id="run-chunking-sim" class="submit-btn" style="margin-top: 25px; width: 100%;">
+                                    <span>Simulate Splits</span>
+                                    <span class="material-icons-round">shuffle</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chunking-results-grid">
+                    <!-- Column 1: Fixed Size -->
+                    <div class="chunk-strategy-col">
+                        <div class="strategy-col-header fixed-header">
+                            <h4>Fixed-Size Window</h4>
+                            <span class="badge" id="count-fixed">0 chunks</span>
+                        </div>
+                        <div class="strategy-col-body" id="col-fixed"></div>
+                    </div>
+                    
+                    <!-- Column 2: Recursive -->
+                    <div class="chunk-strategy-col">
+                        <div class="strategy-col-header recursive-header">
+                            <h4>Recursive Split</h4>
+                            <span class="badge" id="count-recursive">0 chunks</span>
+                        </div>
+                        <div class="strategy-col-body" id="col-recursive"></div>
+                    </div>
+
+                    <!-- Column 3: Parent-Child -->
+                    <div class="chunk-strategy-col">
+                        <div class="strategy-col-header parentchild-header">
+                            <h4>Parent-Child Structure</h4>
+                            <span class="badge" id="count-parentchild">0 chunks</span>
+                        </div>
+                        <div class="strategy-col-body" id="col-parentchild"></div>
+                    </div>
+
+                    <!-- Column 4: Semantic -->
+                    <div class="chunk-strategy-col">
+                        <div class="strategy-col-header semantic-header">
+                            <h4>Semantic Boundaries</h4>
+                            <span class="badge" id="count-semantic">0 chunks</span>
+                        </div>
+                        <div class="strategy-col-body" id="col-semantic"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. EXPLORER TAB -->
+            <section id="explorer-tab" class="tab-content">
+                <div class="explorer-layout">
+                    <!-- Left Source list -->
+                    <div class="glass-card explorer-sidebar">
+                        <h3>Knowledge Sources</h3>
+                        <div class="source-list">
+                            <button class="source-item-btn active" data-source="hr">
+                                <span class="material-icons-round">description</span>
+                                <div>
+                                    <span class="item-name">HR Policy Documents</span>
+                                    <span class="item-meta">Text files / Unstructured</span>
+                                </div>
+                            </button>
+                            <button class="source-item-btn" data-source="it">
+                                <span class="material-icons-round">dns</span>
+                                <div>
+                                    <span class="item-name">IT Tickets Database</span>
+                                    <span class="item-meta">SQLite Table / Structured</span>
+                                </div>
+                            </button>
+                            <button class="source-item-btn" data-source="ops">
+                                <span class="material-icons-round">table_chart</span>
+                                <div>
+                                    <span class="item-name">Product Operations CSV</span>
+                                    <span class="item-meta">Spreadsheet / Semi-structured</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Source Viewer -->
+                    <div class="glass-card explorer-viewer">
+                        <div class="card-header">
+                            <span class="material-icons-round icon-purple" id="viewer-icon">description</span>
+                            <h3 id="viewer-title">HR Policy Documents</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- HR files submenu -->
+                            <div class="hr-files-tabs" id="hr-files-menu"></div>
+                            
+                            <div class="viewer-render-box" id="explorer-content">
+                                <p class="placeholder-text">Select a source from the list to view its contents.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for citation viewing -->
+    <div id="citation-modal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3 id="modal-source-title">Source Citation Detail</h3>
+                <span class="material-icons-round close-btn" id="close-modal">close</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-meta-row">
+                    <span class="badge" id="modal-source-type">PDF</span>
+                    <span class="badge" id="modal-source-file">file.txt</span>
+                </div>
+                <div class="modal-text-box" id="modal-source-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

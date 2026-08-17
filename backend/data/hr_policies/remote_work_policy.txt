@@ -1,0 +1,31 @@
+# HR Policy 402: Remote and Hybrid Work Guidelines
+Last Updated: 2026-08-01
+Category: HR Policies
+Version: 3.2
+
+## 1. Overview and Eligibility
+The organization supports flexible working conditions to enhance work-life balance and operational efficiency. All full-time employees who have completed their 90-day probationary period are eligible to request hybrid or full-remote arrangements, subject to departmental approval.
+
+## 2. Remote Work Models
+- Hybrid Model: Employees work a minimum of 2 days per week from the corporate office. The remaining 3 days can be worked remotely.
+- Full-Remote Model: Employees work 100% remotely. This requires VP-level approval and a documented business justification.
+
+## 3. Home Office Equipment Allowance
+Eligible hybrid and remote employees are entitled to a one-time Home Office Equipment Stipend of $500. This stipend can be used to purchase ergonomic chairs, standing desks, external keyboards, and mice.
+Additionally, the IT department provides standard equipment which does not count towards the $500 stipend:
+- One corporate standard laptop (replaces desk-based desktop)
+- Up to two 24-inch external monitors
+- USB-C Multi-port adapter and docking station
+- Standard keyboard and wireless mouse
+
+All IT-provided equipment remains company property and must be returned upon termination of employment.
+
+## 4. Internet and Utilities Reimbursement
+Full-remote employees are eligible for a monthly internet subsidy of $50 to ensure reliable high-speed broadband connections. Hybrid employees are not eligible for monthly recurring utility subsidies. All remote workers must maintain an internet connection speed of at least 50 Mbps download and 10 Mbps upload to ensure quality of service for VoIP and video calls.
+
+## 5. Security and Data Protection
+Employees working remotely must adhere to the Information Security Policy.
+- Never work on public, unsecured Wi-Fi networks without activating the corporate VPN.
+- Keep corporate laptops locked when away from the workspace.
+- Do not allow family members or non-employees to use company-issued hardware.
+- Store all business documents on secure cloud servers (Google Drive / OneDrive) rather than local storage.

@@ -1,0 +1,25 @@
+# HR Policy 510: Business Travel and Expense Reimbursement
+Last Updated: 2026-05-10
+Category: Finance & HR Policies
+Version: 2.0
+
+## 1. Policy Purpose
+This policy details the guidelines and procedures for employees traveling on official company business and seeking reimbursement for incurred expenses. The core principle is that employees should travel comfortably but cost-effectively.
+
+## 2. Travel Booking and Approvals
+All domestic business travel must be approved by the department manager at least 14 days in advance. International travel requires VP-level approval at least 30 days in advance.
+All flights, hotels, and car rentals must be booked through the company's designated travel portal (TripActions).
+- Flights: Economy class is standard for all flights under 6 hours. Business class is permitted only for flights exceeding 6 hours with VP approval.
+- Lodging: Hotel rates should not exceed $250 per night in major metropolitan areas, or $180 per night elsewhere.
+
+## 3. Meals and Incidentals (Per Diem)
+The company reimburses actual meal expenses up to a maximum daily limit (Per Diem cap) of $75 per day.
+- Breakfast: Up to $15
+- Lunch: Up to $20
+- Dinner: Up to $40
+
+Alcoholic beverages are not eligible for reimbursement unless purchased during client-entertainment dinners, which require prior approval and must follow client expense limits.
+
+## 4. Ground Transportation
+- Ride-sharing (Uber, Lyft) and public transit are preferred. Receipts must be uploaded for any fare exceeding $10.
+- Personal Vehicle Mileage: If an employee drives their own vehicle for business purposes, they will be reimbursed at the standard IRS mileage rate (currently $0.67 per mile). Gas receipts are not reimbursable when using the mileage rate.
